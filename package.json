@@ -1,0 +1,13 @@
+{
+  "name": "cargatrack",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Painel responsivo e PWA de rastreamento de cargas simuladas",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#17263a">
+  <meta name="description" content="CargaTrack, painel demonstrativo de rastreamento de cargas.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./core.js" defer></script>
+  <script src="./app.js" defer></script>
+  <title>CargaTrack | Central de cargas</title>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#dashboard" aria-label="CargaTrack, início"><span class="brand-icon" aria-hidden="true">↗</span><span>CargaTrack<small>LOGÍSTICA DIGITAL</small></span></a>
+      <div class="nav-label">CENTRAL DE OPERAÇÕES</div>
+      <nav aria-label="Navegação principal">
+        <button class="nav active" data-view="dashboard"><span>▦</span> Visão geral</button>
+        <button class="nav" data-view="shipments"><span>▣</span> Cargas</button>
+        <button class="nav" data-view="alerts"><span>♧</span> Alertas <b id="alertCount">0</b></button>
+      </nav>
+      <div class="side-foot"><span class="side-dot"></span><div>Ambiente de demonstração<small>Dados simulados</small></div></div>
+    </aside>
+    <main>
+      <header class="topbar"><div class="breadcrumb">Operações <span>/</span> <strong id="crumb">Visão geral</strong></div>
+        <div class="top-actions"><button id="install" class="track-button" hidden>Instalar app</button><div class="live"><span id="liveDot"></span><span id="liveText">Simulação ativa</span></div></div>
+      </header>
+      <div class="content">
+        <section class="page-head"><div><div class="eyebrow">CENTRAL DE RASTREAMENTO</div><h1 id="pageTitle">Visão geral das cargas</h1><p id="pageSubtitle">Acompanhe a movimentação da frota em um só lugar.</p></div>
+          <button id="pause" class="button secondary">Ⅱ Pausar simulação</button>
+        </section>
+        <section class="metrics" aria-label="Indicadores da frota">
+          <article><span class="metric-icon blue">▣</span><div><small>Total de cargas</small><strong id="total">0</strong></div></article>
+          <article><span class="metric-icon teal">➜</span><div><small>Em trânsito</small><strong id="transit">0</strong></div></article>
+          <article><span class="metric-icon orange">!</span><div><small>Com atraso</small><strong id="delayed">0</strong></div></article>
+          <article><span class="metric-icon purple">✓</span><div><small>Entregues</small><strong id="delivered">0</strong></div></article>
+        </section>
+        <section id="dashboardView">
+          <div class="workspace">
+            <section class="panel map-panel">
+              <div class="panel-head"><div><div class="eyebrow">LOCALIZAÇÃO</div><h2>Mapa da frota</h2></div><span class="chip">Mapa esquemático</span></div>
+              <div class="map">
+                <svg id="mapSvg" viewBox="0 0 1000 440" role="group" aria-label="Mapa esquemático com rotas simuladas">
+                  <defs>
+                    <pattern id="streets" width="62" height="43" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)">
+                      <rect width="62" height="43" fill="#e9eee9"/>
+                      <path d="M0 0H62M0 0V43M31 0V43" fill="none" stroke="#fff" stroke-width="4"/>
+                      <path d="M0 22H62" stroke="#f8faf7" stroke-width="3"/>
+                    </pattern>
+                    <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-opacity=".25"/></filter>
+                  </defs>
+                  <rect width="1000" height="440" fill="url(#streets)"/>
+                  <path d="M0 12L170 0 212 38 152 88 52 77 0 100z M705 0l-8 52 110 33 88-44 105 12V0z M0 321l92-20 75 42-34 97H0z M795 359l91-32 114 14v99H834z" fill="#c9dfc8"/>
+                  <path d="M-20 244C100 203 173 246 280 218S475 176 586 195 746 244 847 201 957 153 1030 167" fill="none" stroke="#a7cedd" stroke-width="24"/>
+                  <g fill="none" stroke-linecap="round">
+                    <path d="M-20 358L165 302 333 246 490 146 691 105 1020 56 M25 -15L153 117 319 179 494 270 687 296 1020 305 M290 -20L310 91 430 176 532 303 592 460 M790 -15L747 98 687 193 675 310 730 465" stroke="#cbd2cb" stroke-width="14"/>
+                    <path d="M-20 358L165 302 333 246 490 146 691 105 1020 56 M25 -15L153 117 319 179 494 270 687 296 1020 305 M290 -20L310 91 430 176 532 303 592 460 M790 -15L747 98 687 193 675 310 730 465" stroke="#fff8df" stroke-width="9"/>
+                  </g>
+                  <g class="map-labels" fill="#6e8175" font-size="17" font-weight="650">
+                    <text x="55" y="67">Zona Norte</text><text x="345" y="75">Distrito Industrial</text>
+                    <text x="516" y="232">Centro</text><text x="804" y="120">Terminal Leste</text>
+                    <text x="110" y="410">Zona Sul</text><text x="790" y="397">Centro Logístico</text>
+                  </g>
+                  <g id="routes"></g><g id="markers"></g>
+                </svg>
+                <div class="map-tools"><button id="zoomIn" aria-label="Aproximar">+</button><button id="zoomOut" aria-label="Afastar">−</button><button id="resetMap" aria-label="Restaurar mapa">⌖</button></div>
+                <span class="map-caption">Rotas ilustrativas</span>
+              </div>
+              <div class="map-legend"><span><i class="legend-line"></i> Rota selecionada</span><span><i class="legend-dot"></i> Veículo</span></div>
+            </section>
+            <section class="panel detail"><div class="eyebrow">CARGA SELECIONADA</div><h2 id="detailId">—</h2>
+              <div id="detailStatus"></div><div class="route-stops"><div><i></i><span><small>Origem</small><b id="origin"></b></span></div><div><i></i><span><small>Destino</small><b id="destination"></b></span></div></div>
+              <div class="progress-head"><span>Progresso</span><strong id="percent">0%</strong></div><div class="progress"><div id="progressBar"></div></div>
+              <div class="detail-data"><div><small>Previsão</small><strong id="eta">—</strong></div><div><small>Velocidade</small><strong id="speed">—</strong></div></div>
+            </section>
+          </div>
+        </section>
+        <section class="panel table-panel" id="shipmentsView">
+          <div class="panel-head"><div><div class="eyebrow">ACOMPANHAMENTO</div><h2>Cargas</h2></div>
+            <select id="statusFilter" aria-label="Filtrar cargas por status"><option value="all">Todos os status</option><option value="transit">Em trânsito</option><option value="delayed">Com atraso</option><option value="delivered">Entregue</option><option value="loading">Em coleta</option></select></div>
+          <div class="table-wrap"><table><thead><tr><th>Carga</th><th>Rota</th><th>Status</th><th>Progresso</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+        </section>
+        <section class="panel" id="alertsView" hidden><div class="eyebrow">MONITORAMENTO</div><h2>Alertas de operação</h2><div id="alertsList"></div></section>
+        <footer>CargaTrack · Projeto demonstrativo · Posições simuladas</footer>
+      </div>
+    </main>
+  </div>
+  <div id="toast" role="status" class="toast" hidden></div>
+</body>
+</html>
